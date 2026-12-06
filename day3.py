@@ -1,16 +1,6 @@
 from utils import import_data
 
 
-def get_coordinates(data) -> list[tuple]:
-    """Return points (y, x)"""
-    points = []
-    for y in range(len(data)):
-        for x in range(len(data[0])):
-            if data[y][x] == "#":
-                points.append((y, x))
-    return points
-
-
 def is_square(points: list[tuple], data) -> bool:
     for point in points:
         y, x = point
@@ -19,40 +9,73 @@ def is_square(points: list[tuple], data) -> bool:
     return True
 
 
-def expand_square(start_point: tuple, data):
+def part1():
 
+    # Problem data
+    data = import_data("data/day3.txt")
     counter = 0
 
-    y, x = start_point
-    max_y = len(data)
-    max_x = len(data[0])
+    # Grid dimensions
+    rows = len(data)
+    cols = len(data[0])
 
-    max_dim = min(max_y - y, max_x - x)
-
-    for i in range(1, max_dim):
-        points = [(y, x), (y, x + i), (y + i, x), (y + i, x + i)]
-        if is_square(points, data):
-            counter += 1
-    return counter
-
-
-def part1():
-    # Load the data from the text file
-    data = import_data("data/day3.txt")
-    total_squares = 0
-
-    points = get_coordinates(data)
-    for point in points:
-        total_squares += expand_square(start_point=point, data=data)
-
-    print("Part1:", total_squares)
+    for y in range(rows):
+        for x in range(cols):
+            distance_to_edge = min(rows - y, cols - x)
+            if data[y][x] == "#":
+                for i in range(1, distance_to_edge):
+                    points = [(y, x), (y, x + i), (y + i, x), (y + i, x + i)]
+                    if is_square(points, data):
+                        counter += 1
+    print("Part1:", counter)
 
 
 def part2():
-    # Load the data from the text file
-    data = import_data("data/day3_sample.txt")
-    result = 0
-    print("Part2:", result)
+
+    # Problem data
+    data = import_data("data/day3.txt")
+    counter = 0
+
+    # Grid dimensions
+    rows = len(data)
+    cols = len(data[0])
+
+    for y in range(rows):
+        for x in range(cols):
+            distance_to_edge = min(rows - y, cols - x)
+
+            if distance_to_edge == 0:
+                break
+
+            if data[y][x] == "#":
+                for i in range(1, distance_to_edge):
+                    points = [(y, x), (y, x + i), (y + i, x), (y + i, x + i)]
+                    if is_square(points, data):
+                        counter += 1
+                    if i > 1:
+                        for offset in range(1, i):
+                            points = [
+                                (y + offset, x),
+                                (y, x + i - offset),
+                                (y + i, x + offset),
+                                (y + i - offset, x + i),
+                            ]
+                            if is_square(points, data):
+                                counter += 1
+            else:
+                for i in range(1, distance_to_edge):
+                    if i > 1:
+                        for offset in range(1, i):
+                            points = [
+                                (y + offset, x),
+                                (y, x + i - offset),
+                                (y + i, x + offset),
+                                (y + i - offset, x + i),
+                            ]
+                            if is_square(points, data):
+                                counter += 1
+
+    print("Part2:", counter)
 
 
 if __name__ == "__main__":
